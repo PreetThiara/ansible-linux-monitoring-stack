@@ -1,35 +1,35 @@
 # Ansible Linux Monitoring Stack
 
-Automate the deployment of a Linux monitoring environment using **Ansible**, **Prometheus**, and **Prometheus Node Exporter**.
+Automated deployment of a Linux monitoring solution using **Ansible**, **Prometheus**, and **Prometheus Node Exporter**.
 
-This project provisions multiple Rocky Linux servers, generates system health reports, deploys Prometheus Node Exporter, installs and configures Prometheus, and verifies that all monitored hosts are successfully scraped.
+This project provisions multiple Rocky Linux servers, generates Linux health reports, deploys Prometheus Node Exporter, installs Prometheus, configures monitoring targets, and validates the deployment through the Prometheus web interface.
 
 ---
 
 # Project Overview
 
-This lab demonstrates how Ansible can automate common Linux administration and infrastructure tasks while deploying a centralized monitoring solution.
+This project demonstrates how Ansible can automate the deployment and configuration of a complete Linux monitoring stack across multiple Rocky Linux servers.
 
-The project performs the following tasks:
+The project includes:
 
-- Configure an Ansible control node
-- Manage multiple Rocky Linux servers
-- Generate Linux health reports using Jinja2 templates
-- Deploy Prometheus Node Exporter
-- Configure Node Exporter as a systemd service
-- Install Prometheus
-- Configure Prometheus scrape targets
-- Verify monitoring through the Prometheus web interface
+- Automated Linux health reporting
+- Dynamic report generation using Jinja2
+- Multi-host configuration management
+- Automated deployment of Prometheus Node Exporter
+- Automated installation of Prometheus
+- systemd service management
+- Centralized metrics collection
+- Monitoring verification through the Prometheus Web UI
 
 ---
 
 # Lab Environment
 
-| Host | Purpose | IP Address |
-|------|----------|------------|
-| Client | Ansible Control Node & Prometheus Server | 10.0.3.10 |
-| Server1 | Managed Linux Host | 10.0.3.11 |
-| Server2 | Managed Linux Host | 10.0.3.12 |
+| Host | Role | IP Address |
+|------|------|------------|
+| Client | Ansible Controller & Prometheus Server | 10.0.3.10 |
+| Server1 | Managed Rocky Linux Server | 10.0.3.11 |
+| Server2 | Managed Rocky Linux Server | 10.0.3.12 |
 
 Operating System:
 
@@ -46,14 +46,14 @@ Operating System:
 - Prometheus Node Exporter
 - systemd
 - SSH
-- Rocky Linux
 - Linux Networking
+- Rocky Linux
 
 ---
 
 # Repository Structure
 
-```
+```text
 ansible-linux-monitoring-stack/
 │
 ├── ansible.cfg
@@ -71,67 +71,62 @@ ansible-linux-monitoring-stack/
 ├── templates/
 │   └── health_report.j2
 │
-└── screenshots/
+├── vars/
+│
+└── README.md
 ```
 
 ---
 
 # Architecture
 
-```
-                 +----------------------+
-                 |   Client             |
-                 |----------------------|
-                 | Ansible Controller   |
-                 | Prometheus Server    |
-                 | 10.0.3.10            |
-                 +----------+-----------+
-                            |
-            -------------------------------
-            |                             |
-            |                             |
-+----------------------+      +----------------------+
-|      Server1         |      |      Server2         |
-|----------------------|      |----------------------|
-| Node Exporter        |      | Node Exporter        |
-| 10.0.3.11            |      | 10.0.3.12            |
-+----------------------+      +----------------------+
+```text
+                    +--------------------------------+
+                    |       Client                   |
+                    |--------------------------------|
+                    |  Ansible Controller            |
+                    |  Prometheus Server             |
+                    |  10.0.3.10                     |
+                    +---------------+----------------+
+                                    |
+                   -----------------------------------
+                   |                                 |
+                   |                                 |
+        +-----------------------+        +-----------------------+
+        |      Server1          |        |      Server2          |
+        |-----------------------|        |-----------------------|
+        |  Node Exporter        |        |  Node Exporter        |
+        |  10.0.3.11            |        |  10.0.3.12            |
+        +-----------------------+        +-----------------------+
 
-Prometheus scrapes both servers on TCP port 9100.
+Prometheus scrapes metrics from both managed Linux servers.
 ```
 
 ---
 
-# Project Workflow
+# 1. Configure Ansible
 
-## 1. Configure Ansible
-
-Configured the Ansible control node with:
-
-- Inventory
-- SSH authentication
-- Privilege escalation
-- Host grouping
+Configured the Ansible control node by creating an `ansible.cfg` file that defines the inventory location, remote user, privilege escalation settings, and common Ansible defaults.
 
 ### Screenshot
 
-![Ansible Configuration](screenshots/01-ansible-config.png)
+![Ansible Configuration](01-ansible-config.png)
 
 ---
 
-## 2. Configure Inventory
+# 2. Configure Inventory
 
-Configured an inventory containing both managed Linux servers.
+Created an inventory containing both managed Linux servers and grouped them under a single inventory group for centralized management.
 
 ### Screenshot
 
-![Inventory](screenshots/02-inventory-graph.png)
+![Inventory Graph](02-inventory-graph.png)
 
 ---
 
-# Linux Health Report
+# 3. Generate Linux Health Reports
 
-Created an Ansible playbook that collects live system information including:
+Created an Ansible playbook that collects important system information from each managed Linux server including:
 
 - Hostname
 - Operating System
@@ -141,202 +136,231 @@ Created an Ansible playbook that collects live system information including:
 - Load Average
 - Memory Usage
 - Root Filesystem Usage
-- Failed systemd services
+- Failed systemd Services
 
-The information is rendered into a report using a Jinja2 template.
+The collected information is rendered into a formatted report using a Jinja2 template.
 
-### Playbook
+### Health Report Playbook
 
-![Health Playbook](screenshots/03-health-report-playbook.png)
+![Health Report Playbook](03-health-report-playbook.png)
 
-### Template
+### Jinja2 Template
 
-![Jinja Template](screenshots/04-health-report-template.png)
+![Health Report Template](04-health-report-template.png)
 
-### Successful Execution
+### Successful Playbook Execution
 
-![Playbook Success](screenshots/05-playbook-success.png)
+![Playbook Success](05-playbook-success.png)
 
-### Generated Report
+### Generated Health Report
 
-![Generated Report](screenshots/06-generated-health-report.png)
-
----
-
-# Deploy Node Exporter
-
-Prepared each managed Linux server by:
-
-- Installing required packages
-- Creating a dedicated service account
-
-### Playbook
-
-![Node Exporter Preparation](screenshots/08-node-exporter-playbook.png)
-
-### Successful Execution
-
-![Preparation Success](screenshots/09-node-exporter-playbook-success.png)
+![Generated Health Report](06-generated-health-report.png)
 
 ---
 
-# Install Node Exporter
+# 4. Deploy Prometheus Node Exporter
 
-Downloaded and installed the latest Prometheus Node Exporter binary.
+The deployment was completed in three stages:
+
+1. Prepare the Linux servers
+2. Install the Node Exporter binary
+3. Configure the systemd service
+
+## Prepare Linux Servers
+
+Installed required packages and created a dedicated `node_exporter` service account.
 
 ### Playbook
 
-![Binary Installation](screenshots/08-install-node-exporter-binary-playbook.png)
+![Prepare Node Exporter](08-node-exporter-playbook.png)
+
+### Successful Execution
+
+![Preparation Success](09-node-exporter-playbook-success.png)
+
+## Install Node Exporter Binary
+
+Downloaded the latest Prometheus Node Exporter release directly from GitHub and copied the binary into `/usr/local/bin`.
+
+### Playbook
+
+![Binary Installation Playbook](08-install-node-exporter-binary-playbook.png)
 
 ### Successful Installation
 
-![Binary Installed](screenshots/09-node-exporter-binary-installed.png)
+![Binary Installed](09-node-exporter-binary-installed.png)
 
 ### Verify User
 
-![Node Exporter User](screenshots/10-node-exporter-user-created.png)
+![Node Exporter User](10-node-exporter-user-created.png)
 
 ### Verify Version
 
-![Version](screenshots/10-node-exporter-version.png)
+![Node Exporter Version](10-node-exporter-version.png)
 
-### Verify Permissions
+### Verify Binary Permissions
 
-![Permissions](screenshots/11-node-exporter-permissions.png)
+![Node Exporter Permissions](11-node-exporter-permissions.png)
 
----
+## Configure systemd Service
 
-# Configure Node Exporter Service
+Configured Node Exporter to automatically start using systemd.
 
-Configured Node Exporter as a systemd service.
+### Service Playbook
 
-The playbook:
+![Node Exporter Service Playbook](12-configure-node-exporter-service-playbook.png)
 
-- Creates the service file
-- Reloads systemd
-- Enables the service
-- Starts the service automatically
+### Successful Deployment
 
-### Playbook
-
-![Node Exporter Service](screenshots/12-configure-node-exporter-service-playbook.png)
-
-### Successful Execution
-
-![Playbook Success](screenshots/13-node-exporter-service-playbook-success.png)
+![Node Exporter Service Success](13-node-exporter-service-playbook-success.png)
 
 ### Running Service
 
-![Running Service](screenshots/14-node-exporter-running.png)
+![Running Service](14-node-exporter-running.png)
 
-### Metrics Verification
+### Metrics Endpoint Verification
 
-Verified Node Exporter was exposing metrics over TCP port 9100.
+Verified that Node Exporter exposes metrics on TCP port **9100**.
 
-![Metrics](screenshots/15-node-exporter-metrics.png)
+![Node Exporter Metrics](15-node-exporter-metrics.png)
 
 ---
 
-# Install Prometheus
+# 5. Install Prometheus
 
-Installed Prometheus on the monitoring server.
+Installed Prometheus on the Ansible control node to collect and store metrics from both managed Linux servers.
 
-The playbook performs the following tasks:
+The installation playbook performs the following tasks:
 
-- Create Prometheus service account
-- Create required directories
-- Download Prometheus
-- Extract archive
-- Install Prometheus binaries
+- Create the Prometheus service account
+- Create the required configuration and data directories
+- Download the latest Prometheus release
+- Extract the archive
+- Install the Prometheus binaries
 
-### Playbook
+### Installation Playbook
 
-![Install Prometheus](screenshots/16-install-prometheus-playbook.png)
+![Install Prometheus Playbook](16-install-prometheus-playbook.png)
 
 ### Successful Installation
 
-![Install Success](screenshots/17-prometheus-install-success.png)
+![Prometheus Install Success](17-prometheus-install-success.png)
 
-### Version Verification
+### Verify Installation
 
-![Version](screenshots/18-prometheus-version-verification.png)
+Verified both the Prometheus server and `promtool` binaries.
+
+![Prometheus Version](18-prometheus-version-verification.png)
 
 ---
 
-# Configure Prometheus
+# 6. Configure Prometheus
 
-Configured Prometheus to scrape both managed Linux servers.
+Created a configuration file that instructs Prometheus to scrape metrics from both managed Linux servers.
 
-### Playbook
+Configured the deployment to:
 
-![Configure Prometheus](screenshots/19-configure-prometheus-playbook.png)
+- Create `prometheus.yml`
+- Configure scrape targets
+- Create a systemd service
+- Reload systemd
+- Enable Prometheus at boot
+- Start the Prometheus service
+
+### Configuration Playbook
+
+![Configure Prometheus](19-configure-prometheus-playbook.png)
 
 ### Running Service
 
-![Prometheus Running](screenshots/20-prometheus-service-running.png)
+Verified that the Prometheus service is active and running.
+
+![Prometheus Service](20-prometheus-service-running.png)
 
 ---
 
-# Monitoring Verification
+# 7. Verify Monitoring
 
-Prometheus successfully scrapes both managed Linux servers.
+Opened the Prometheus web interface and confirmed that both Node Exporter targets were successfully scraped.
 
-Both Node Exporter endpoints report an **UP** status.
+Both managed Linux servers reported an **UP** status, confirming successful communication between Prometheus and each monitored host.
 
 ### Final Verification
 
-![Targets Up](screenshots/21-prometheus-targets-up.png)
+![Prometheus Targets](21-prometheus-targets-up.png)
 
 ---
 
 # Skills Demonstrated
 
+This project demonstrates experience with:
+
 - Linux Administration
 - Infrastructure Automation
+- Configuration Management
 - Ansible
 - YAML
 - Jinja2 Templates
 - Prometheus
-- Node Exporter
-- systemd Service Management
-- SSH
+- Prometheus Node Exporter
+- systemd
 - Linux Networking
+- SSH
 - Service Deployment
 - Monitoring
-- Troubleshooting
-- Firewall Configuration
+- Infrastructure Troubleshooting
+- Multi-host Automation
 
 ---
 
-# Challenges Encountered
+# What I Learned
 
-During this project I encountered and resolved several real-world issues including:
+Throughout this project I encountered several real-world issues that required troubleshooting before achieving a successful deployment.
 
-- DNS resolution problems
-- Incorrect Node Exporter release URLs
-- File ownership mismatches
-- WinRM troubleshooting during earlier experimentation
-- Firewall configuration preventing Prometheus from scraping metrics
-- Prometheus configuration and service troubleshooting
+Some of the problems solved included:
 
-Working through these issues reinforced the importance of systematic troubleshooting when automating infrastructure.
+- Incorrect GitHub release URLs
+- File ownership and permissions
+- systemd service configuration
+- Prometheus scrape target configuration
+- Firewall rules preventing metric collection
+- Network connectivity between monitored hosts
+- Binary installation paths
+- Service startup troubleshooting
+
+Working through these issues reinforced the importance of methodically troubleshooting Linux infrastructure deployments rather than relying solely on documentation.
 
 ---
 
 # Future Improvements
 
-Potential enhancements include:
+Possible enhancements include:
 
-- Convert inline configuration into reusable Jinja2 templates
-- Refactor playbooks into reusable Ansible roles
-- Deploy Grafana dashboards
-- Configure Alertmanager
-- Add HTTPS support
-- Automate firewall configuration
-- Implement CI/CD validation with GitHub Actions
+- Refactor the playbooks into reusable Ansible Roles
+- Move inline configuration into reusable Jinja2 templates
+- Deploy Grafana for visualization
+- Configure Alertmanager for notifications
+- Automate firewall configuration with Ansible
+- Add TLS support for Prometheus
+- Deploy exporters using Ansible Roles
+- Integrate the project into a CI/CD pipeline using GitHub Actions
 
 ---
 
 # Key Takeaways
 
-This project demonstrates how Ansible can automate the deployment of a complete Linux monitoring stack across multiple servers. It combines configuration management, service deployment, health reporting, centralized monitoring, and troubleshooting into a practical infrastructure automation workflow.
+This project demonstrates how Ansible can automate the deployment of a centralized Linux monitoring solution across multiple servers.
+
+Using infrastructure as code, the environment provisions monitoring software, configures services, generates Linux health reports, and validates the deployment through Prometheus.
+
+The project highlights practical skills in Linux administration, automation, service management, monitoring, networking, and troubleshooting—technologies commonly used by Systems Administrators, Linux Administrators, Infrastructure Engineers, and DevOps teams.
+
+---
+
+## Author
+
+**Pareetjot Thiara**
+
+GitHub: https://github.com/PreetThiara
+
+LinkedIn: https://www.linkedin.com/in/pareetjot-thiara/
